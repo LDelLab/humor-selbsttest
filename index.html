@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Humor-Selbsttest</title>
+<meta name="theme-color" content="#ffffff">
+<style>
+  :root{
+    --gelb:#FFB300;        /* Affiliativ */
+    --gruen:#4CAF50;       /* Selbstaufwertend */
+    --rot:#F44336;         /* Aggressiv */
+    --blau:#2196F3;        /* Selbstabwertend */
+    --bg:#FAFAFA; --text:#1F2937; --muted:#6B7280; --card:#FFFFFF;
+  }
+  *{ box-sizing:border-box }
+  html,body{ height:100% }
+  body{
+    margin:0; background:var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial;
+    color:var(--text); -webkit-text-size-adjust:100%;
+  }
+  .wrap{ max-width:760px; margin:0 auto; padding:20px }
+  h1{ text-align:center; font-weight:800; margin:16px 0 20px }
+  .card{ background:var(--card); border-radius:16px; padding:22px; box-shadow:0 10px 25px rgba(0,0,0,.06) }
+  .question{ border-radius:16px; padding:22px }
+  .gradA{ background:linear-gradient(180deg,#FFF8E6,#FFF3C4) }
+  .gradB{ background:linear-gradient(180deg,#E6F7FF,#CDEFFF) }
+  .q-index{ font-size:.95rem; color:var(--muted); margin:0 0 6px }
+  .q-text{ font-size:1.15rem; line-height:1.5; margin:0 0 14px }
+  .answers{ display:grid; gap:12px; grid-template-columns:1fr }
+  @media(min-width:560px){ .answers{ grid-template-columns:1fr 1fr } }
+  .btn{
+    display:block; width:100%; border:0; border-radius:12px; padding:14px 16px;
+    font-size:1.05rem; background:#fff; color:var(--text);
+    box-shadow:0 6px 14px rgba(0,0,0,.07); cursor:pointer;
+    transition:transform .08s ease, box-shadow .16s ease, background .16s ease;
+  }
+  .btn:active{ transform:scale(.98); background:#F7F7F7 }
+  .btn:focus{ outline:3px solid #9DD6FF; outline-offset:2px }
+  .results h2{ margin-top:0 }
+  .score-grid{ display:grid; gap:12px; grid-template-columns:1fr; margin-bottom:16px }
+  @media(min-width:560px){ .score-grid{ grid-template-columns:1fr 1fr } }
+  .score{ border-radius:12px; padding:12px 14px; color:#fff; font-weight:700; box-shadow:0 10px 25px rgba(0,0,0,.1) }
+  .score.aff{ background:var(--gelb); color:#1F1300 }
+  .score.selbstauf{ background:var(--gruen) }
+  .score.aggr{ background:var(--rot) }
+  .score.selbstab{ background:var(--blau) }
+  .lead{ color:var(--muted); margin:6px 0 18px }
+  .ref-list{ display:grid; gap:12px }
+  .ref{ border-radius:14px; padding:14px 16px; color:#fff; box-shadow:0 8px 20px rgba(0,0,0,.12) }
+  .ref h4{ margin:0 0 6px; font-size:1rem }
+  .ref p{ margin:0; line-height:1.45 }
+  .ref.aff{ background:var(--gelb); color:#1F1300 }
+  .ref.selbstauf{ background:var(--gruen) }
+  .ref.aggr{ background:var(--rot) }
+  .ref.selbstab{ background:var(--blau) }
+  .fade-in{ animation:fadeIn .35s ease both }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Humor-Selbsttest</h1>
+  <div id="app" class="card fade-in"></div>
+</div>
+
+<script>
+(function(){
+  const META = {
+    "Affiliativ": {
+      key:"aff",
+      label:"Affiliativ",
+      summary:"Verbindender Humor, der Beziehung und Atmosphäre stärkt. Lachen mit der Gruppe, nicht über Einzelne.",
+      examples:[
+        "Wortspiele oder lustige Vergleiche zum Lernstoff",
+        "Kurze, harmlose Anekdoten passend zum Thema",
+        "Gemeinsame Mini‑Spiele oder Geräusch‑Signale zur Aktivierung"
+      ],
+      practice:[
+        "Pro Lektion 1 kurzer humorvoller Einstieg zum Thema",
+        "Eine passende Metapher/Story pro Woche sammeln",
+        "Humor‑Signal (Geste/Laute) einführen und testen"
+      ]
+    },
+    "Selbstaufwertend": {
+      key:"selbstauf",
+      label:"Selbstaufwertend",
+      summary:"Positive Selbstironie: eigene Missgeschicke gelassen nehmen und daraus Sicherheit vermitteln.",
+      examples:[
+        "«Mein Mund war schneller als mein Gehirn – weiter geht’s.»",
+        "«Ich hab’s auch erst beim dritten Versuch kapiert.»",
+        "Kleine Panne humorvoll kommentieren und direkt zum Thema zurückkehren"
+      ],
+      practice:[
+        "Eigene 3 Mini‑Sätze der Selbstironie vorbereiten",
+        "Bei Fehlern eine feste, humorvolle Rückkehr‑Formel nutzen",
+        "Wöchentlich 1 kleine Anekdote notieren, die Mut macht"
+      ]
+    },
+    "Aggressiv": {
+      key:"aggr",
+      label:"Aggressiv",
+      summary:"Ironie/Spott auf Kosten anderer. Kurzfristig „witzig“, mittelfristig schädlich fürs Vertrauen.",
+      examples:[
+        "Spitze Kommentare über Fehler oder Tempo von Lernenden",
+        "Zynische Bemerkungen („War das ernst gemeint?“)",
+        "Sarkasmus statt konkreter Hilfe"
+      ],
+      practice:[
+        "Spitze Bemerkung durch neutrales Nachfragen ersetzen",
+        "„Point of Return“: nach Humor direkt zur Sache zurück",
+        "Affiliative Alternative notieren (z. B. Vergleich/Metapher)"
+      ]
+    },
+    "Selbstabwertend": {
+      key:"selbstab",
+      label:"Selbstabwertend",
+      summary:"Sich selbst klein machen, um zu unterhalten. Kann Nähe schaffen, aber Autorität schwächen.",
+      examples:[
+        "«Ich bin total unorganisiert.»",
+        "«Ich bin der/die Langsamste hier.»",
+        "«Ich habe das nie verstanden.»"
+      ],
+      practice:[
+        "Selbstabwertung in positive Selbstironie umformulieren",
+        "Pro Stunde max. 1 selbstabwertender Satz – besser ersetzen",
+        "Stärken‑Liste anlegen (3 Dinge, die du gut kannst)"
+      ]
+    }
+  };
+
+  // 12 Fragen — bei Aussagen: « … » ; bei Handlungen: Präfix "Handlung:"
+  const QUESTIONS = [
+    {
+      text:"Ein Schüler macht einen kleinen Fehler an der Tafel. Du reagierst:",
+      answers:[
+        { text:"«Passiert den Besten! Ich habe letztens auch…»", type:"Selbstaufwertend" },
+        { text:"«Haha, jetzt wissen wir, wer noch Mathe üben muss!»", type:"Aggressiv" },
+        { text:"«Das erinnert mich an eine lustige Geschichte, die passt…»", type:"Affiliativ" },
+        { text:"«Oh Mann, ich bin auch ein Chaos‑Kopf!»", type:"Selbstabwertend" }
+      ]
+    },
+    {
+      text:"Du kommst zu spät in den Unterricht, der Bus hatte Verspätung:",
+      answers:[
+        { text:"«Der Bus dachte wohl, ich brauche noch Zeit zum Nachdenken!»", type:"Affiliativ" },
+        { text:"«Immer diese Busfahrer… bestimmt wollten sie mich ärgern!»", type:"Aggressiv" },
+        { text:"«Tja, typisch ich – unzuverlässig wie immer!»", type:"Selbstabwertend" },
+        { text:"«Perfekter Moment, um ein neues Mathe‑Problem zu lösen!»", type:"Selbstaufwertend" }
+      ]
+    },
+    {
+      text:"Bei einem Versprecher in deiner Erklärung:",
+      answers:[
+        { text:"Handlung: Den Versprecher ins Thema integrieren (humorvoll erklären).", type:"Affiliativ" },
+        { text:"«Mein Mund war schneller als mein Gehirn – weiter geht’s.»", type:"Selbstaufwertend" },
+        { text:"«Natürlich Absicht – war ja klar.»", type:"Aggressiv" },
+        { text:"«Ich hatte schon immer Probleme mit Reden.»", type:"Selbstabwertend" }
+      ]
+    },
+    {
+      text:"Die Klasse wirkt müde und unkonzentriert:",
+      answers:[
+        { text:"Handlung: Kurzes Bewegungsspiel mit witziger Aufgabe.", type:"Affiliativ" },
+        { text:"«Ich bin auch müde, aber wir schaffen das – Fokus an!»", type:"Selbstaufwertend" },
+        { text:"«Wenn das so bleibt, können wir das Lernen gleich lassen.»", type:"Aggressiv" },
+        { text:"«Ich habe heute selbst keinen Elan…»", type:"Selbstabwertend" }
+      ]
+    },
+    {
+      text:"Ein Arbeitsblatt ist verschwunden:",
+      answers:[
+        { text:"«Vielleicht ist es kurz in den Ferien – wir drucken neu.»", type:"Affiliativ" },
+        { text:"«Ich war wohl zu chaotisch – kommt vor.»", type:"Selbstaufwertend" },
+        { text:"«Wer hat’s geklaut? Sehr witzig.»", type:"Aggressiv" },
+        { text:"«Ich kriege nie Ordnung hin.»", type:"Selbstabwertend" }
+      ]
+    },
+    {
+      text:"Beim Sport stolperst du vor der Klasse:",
+      answers:[
+        { text:"Handlung: Kleine Slapstick‑Mini‑Szene daraus machen.", type:"Affiliativ" },
+        { text:"«Passiert – ich übe schon für die Comedy‑Show.»", type:"Selbstaufwertend" },
+        { text:"«Der Boden ist schuld – typisch.»", type:"Aggressiv" },
+        { text:"«Ich bin der/die Ungeschickteste hier.»", type:"Selbstabwertend" }
+      ]
+    },
+    {
+      text:"Ein Schüler gibt sehr selbstbewusst eine falsche Antwort:",
+      answers:[
+        { text:"Handlung: Humorvoller Vergleich → gemeinsam zur richtigen Lösung.", type:"Affiliativ" },
+        { text:"«Mir passierte das früher ständig – schauen wir’s an.»", type:"Selbstaufwertend" },
+        { text:"«War das ernst gemeint?»", type:"Aggressiv" },
+        { text:"«Ich hätte es auch nicht besser gewusst.»", type:"Selbstabwertend" }
+      ]
+    },
+    {
+      text:"Technik streikt vor der Klasse:",
+      answers:[
+        { text:"«Der Computer braucht eine kurze Pause – wir auch.»", type:"Affiliativ" },
+        { text:"«Technik und ich – wir verhandeln freundlich.»", type:"Selbstaufwertend" },
+        { text:"«Dieses blöde Gerät…»", type:"Aggressiv" },
+        { text:"«Bei mir funktioniert Technik nie.»", type:"Selbstabwertend" }
+      ]
+    },
+    {
+      text:"Du willst Ruhe herstellen:",
+      answers:[
+        { text:"Handlung: Humorige Geste/Signal; alle machen kurz mit.", type:"Affiliativ" },
+        { text:"«Meine Stimme übt gerade Lautstärke – klappt gleich.»", type:"Selbstaufwertend" },
+        { text:"«Ich rede erst weiter, wenn es endlich still ist.»", type:"Aggressiv" },
+        { text:"«Mich nimmt ja sowieso niemand ernst.»", type:"Selbstabwertend" }
+      ]
+    },
+    {
+      text:"Ein Schüler macht eine witzige Bemerkung:",
+      answers:[
+        { text:"Handlung: Mitlachen und die Bemerkung in die Aufgabe einbauen.", type:"Affiliativ" },
+        { text:"«Da passt eine kleine Anekdote von mir.»", type:"Selbstaufwertend" },
+        { text:"«Sehr lustig… oder auch nicht.»", type:"Aggressiv" },
+        { text:"«Du bist witziger als ich – eindeutig.»", type:"Selbstabwertend" }
+      ]
+    },
+    {
+      text:"Ein Thema gilt als „trocken“:",
+      answers:[
+        { text:"Handlung: Wortspiel/Story‑Twist passend zum Inhalt.", type:"Affiliativ" },
+        { text:"«Früher fand ich das auch zäh – bis der Knoten platzte.»", type:"Selbstaufwertend" },
+        { text:"«Das ist ja spannend… nicht.»", type:"Aggressiv" },
+        { text:"«Das habe ich selbst nie richtig verstanden.»", type:"Selbstabwertend" }
+      ]
+    },
+    {
+      text:"Am Ende der Lektion willst du positiv abschließen:",
+      answers:[
+        { text:"Handlung: Kurzer gemeinsamer Lacher, der den Lernpunkt betont.", type:"Affiliativ" },
+        { text:"«Holpriger Start – jetzt gut gelandet.»", type:"Selbstaufwertend" },
+        { text:"«Na, immerhin war’s nicht ganz umsonst.»", type:"Aggressiv" },
+        { text:"«Ich hoffe, ich habe es nicht schlimmer gemacht.»", type:"Selbstabwertend" }
+      ]
+    }
+  ];
+
+  let idx=0;
+  const scores={ "Affiliativ":0, "Selbstaufwertend":0, "Aggressiv":0, "Selbstabwertend":0 };
+  const history=[];
+
+  function shuffle(a){
+    const arr=a.slice();
+    for(let i=arr.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]]=[arr[j],arr[i]];
+    }
+    return arr;
+  }
+  function el(tag,cls,html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!==undefined) e.innerHTML=html; return e; }
+
+  function renderQuestion(){
+    const app=document.getElementById("app");
+    if(idx>=QUESTIONS.length){ renderResults(); return; }
+
+    const q=QUESTIONS[idx];
+    const box=el("div","question fade-in "+(idx%2===0?"gradA":"gradB"));
+    box.appendChild(el("div","q-index","Frage "+(idx+1)+" von "+QUESTIONS.length));
+    box.appendChild(el("div","q-text",q.text));
+
+    const answers=el("div","answers");
+    shuffle(q.answers).forEach(ans=>{
+      const b=el("button","btn");
+      b.type="button"; b.dataset.type=ans.type; b.dataset.text=ans.text; b.textContent=ans.text;
+      b.addEventListener("click",onAnswer,{passive:true});
+      answers.appendChild(b);
+    });
+    box.appendChild(answers);
+    app.innerHTML=""; app.appendChild(box);
+  }
+
+  function onAnswer(ev){
+    const type=ev.currentTarget.dataset.type;
+    const text=ev.currentTarget.dataset.text;
+    scores[type]+=1;
+    history.push({ q:QUESTIONS[idx].text, a:text, type });
+    idx+=1; renderQuestion();
+  }
+
+  function dominantTypes(scores){
+    const max=Math.max(...Object.values(scores));
+    return Object.keys(scores).filter(k=>scores[k]===max);
+  }
+
+  function renderResults(){
+    const app=document.getElementById("app");
+    const wrap=el("div","results fade-in");
+    wrap.appendChild(el("h2",null,"Deine Ergebnisse"));
+    wrap.appendChild(el("p","lead","Hinweis: Ergebnisse basieren auf deinen Auswahlmustern in 12 Situationen."));
+
+    const grid=el("div","score-grid");
+    grid.appendChild(el("div","score aff","Affiliativ: "+scores["Affiliativ"]));
+    grid.appendChild(el("div","score selbstauf","Selbstaufwertend: "+scores["Selbstaufwertend"]));
+    grid.appendChild(el("div","score aggr","Aggressiv: "+scores["Aggressiv"]));
+    grid.appendChild(el("div","score selbstab","Selbstabwertend: "+scores["Selbstabwertend"]));
+    wrap.appendChild(grid);
+
+    const tops=dominantTypes(scores);
+    const headline = tops.length===1 ? "Dein Haupt‑Humorstil" : "Deine Haupt‑Humorstile (Gleichstand)";
+    wrap.appendChild(el("h3",null,headline));
+
+    const refl=el("div","ref-list");
+    tops.forEach(t=>{
+      const m=META[t];
+      const box=el("div","ref "+m.key);
+      box.appendChild(el("h4",null,m.label));
+      box.appendChild(el("p",null,m.summary));
+      box.appendChild(el("p",null,"Weitere Beispiele dieses Stils:"));
+      const ul1=document.createElement("ul");
+      m.examples.forEach(x=>{ const li=document.createElement("li"); li.textContent=x; ul1.appendChild(li); });
+      box.appendChild(ul1);
+      box.appendChild(el("p",null,"So kannst du ihn weiter trainieren:"));
+      const ul2=document.createElement("ul");
+      m.practice.forEach(x=>{ const li=document.createElement("li"); li.textContent=x; ul2.appendChild(li); });
+      box.appendChild(ul2);
+      refl.appendChild(box);
+    });
+    wrap.appendChild(refl);
+
+    app.innerHTML=""; app.appendChild(wrap);
+  }
+
+  document.addEventListener("DOMContentLoaded",renderQuestion,{passive:true});
+})();
+</script>
+</body>
+</html>
